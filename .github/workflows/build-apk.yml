@@ -21,5 +21,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AppsStudioApp-installable-apk
+          name: Bazarghor___V170_Advanced_Color_Studio___Product_Landing_Pages-installable-apk
           path: app/build/outputs/apk/debug/*.apk
