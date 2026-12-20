@@ -1,2 +1,2 @@
 plugins { id 'com.android.application' }
-android { namespace 'com.appsstudio.gemini' compileSdk 34 defaultConfig { applicationId "com.appsstudio.gemini" minSdk 24 targetSdk 34 versionCode 1 versionName "1.0.0" } }
+android { namespace 'com.appsstudio.unit' compileSdk 34 defaultConfig { applicationId "com.appsstudio.unit" minSdk 24 targetSdk 34 versionCode 1 versionName "1.0.0" } }
