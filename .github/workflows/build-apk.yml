@@ -14,8 +14,8 @@ jobs:
           java-version: '17'
           cache: 'gradle'
       - run: yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses || true
-      - run: gradle assembleDebug --no-daemon --stacktrace
+      - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: Unit_Calculator-installable-apk
+          name: My_Apps_Studio_App-installable-apk
           path: app/build/outputs/apk/debug/*.apk
