@@ -1,43 +1,20 @@
-name: Build Signed Android APK
-
+name: Build Installable Android APK
 on:
-  workflow_dispatch:
   push:
     branches: [ main, master ]
-
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          java-version: '17'
           distribution: 'temurin'
-
-      - name: Setup Android SDK
-        run: |
-          mkdir -p ${{ env.ANDROID_HOME }}/cmdline-tools
-          yes | ${{ env.ANDROID_HOME }}/cmdline-tools/latest/bin/sdkmanager --licenses || true
-
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
-
-      - name: Sign APK with Release Keystore
-        run: |
-          BUILD_TOOLS=$(ls -d ${{ env.ANDROID_HOME }}/build-tools/* | sort -V | tail -n 1)
-          KEYSTORE=${{ runner.temp }}/release.keystore
-          keytool -genkeypair -v -keystore "$KEYSTORE" -alias appsstudio -keyalg RSA -keysize 2048 -validity 10000 -storepass appsstudio123 -keypass appsstudio123 -dname "CN=AppsStudio, OU=Mobile, O=AppsStudio, L=Dhaka, S=Dhaka, C=BD"
-          SRC_APK=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
-          mkdir -p ${{ runner.temp }}/signed
-          "$BUILD_TOOLS/zipalign" -p -f 4 "$SRC_APK" "${{ runner.temp }}/aligned.apk"
-          "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:appsstudio123 --key-pass pass:appsstudio123 --out "${{ runner.temp }}/signed/My_Apps_Studio_App-signed.apk" "${{ runner.temp }}/aligned.apk"
-
-      - name: Upload Signed APK Artifact
-        uses: actions/upload-artifact@v4
+          java-version: '17'
+      - run: yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses || true
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
         with:
-          name: My_Apps_Studio_App-signed-apk
-          path: ${{ runner.temp }}/signed/*.apk
+          name: Unit_Calculator-installable-apk
+          path: app/build/outputs/apk/debug/*.apk
