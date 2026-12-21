@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Apps_Studio"
+rootProject.name = "Apps_Studio1"
 include ':app'
