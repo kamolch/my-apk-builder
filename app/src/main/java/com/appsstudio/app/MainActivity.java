@@ -91,9 +91,12 @@ public class MainActivity extends Activity {
         splashOverlay = new FrameLayout(this);
         splashOverlay.setBackgroundColor(Color.parseColor("#1E3A8A"));
         ImageView splashImg = new ImageView(this);
-        splashImg.setImageResource(R.drawable.splash_screen);
-        splashImg.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        splashOverlay.addView(splashImg, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        int splashResId = getResources().getIdentifier("splash_screen", "drawable", getPackageName());
+        if (splashResId != 0) {
+            splashImg.setImageResource(splashResId);
+            splashImg.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            splashOverlay.addView(splashImg, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        }
         ProgressBar spinner = new ProgressBar(this);
         FrameLayout.LayoutParams spBar = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         spBar.bottomMargin = 96;
@@ -119,9 +122,9 @@ public class MainActivity extends Activity {
     private void requestSelectedPermissions() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
         List<String> candidates = new ArrayList<>();
-        if (Manifest.permission.CAMERA != null) candidates.add(Manifest.permission.CAMERA);
-        if (Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_IMAGES : Manifest.permission.READ_EXTERNAL_STORAGE != null) candidates.add(Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_IMAGES : Manifest.permission.READ_EXTERNAL_STORAGE);
-        if (Manifest.permission.RECORD_AUDIO != null) candidates.add(Manifest.permission.RECORD_AUDIO);
+        candidates.add(Manifest.permission.CAMERA);
+        candidates.add(Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_IMAGES : Manifest.permission.READ_EXTERNAL_STORAGE);
+        candidates.add(Manifest.permission.RECORD_AUDIO);
         List<String> missing = new ArrayList<>();
         for (String perm : candidates) {
             if (checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) missing.add(perm);
