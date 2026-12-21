@@ -2,10 +2,10 @@ plugins {
     id 'com.android.application'
 }
 android {
-    namespace 'com.appstudio.app'
+    namespace 'com.appsstudio.app'
     compileSdk 34
     defaultConfig {
-        applicationId "com.appstudio.app"
+        applicationId "com.appsstudio.app"
         minSdk 24
         targetSdk 34
         versionCode 1
