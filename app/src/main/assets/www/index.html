@@ -1636,19 +1636,53 @@
 
         async function githubPutFile(repo, token, filePath, content, isBase64 = false) {
             const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
-            let sha = undefined;
-            try {
-                const checkRes = await fetch(apiUrl, { headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' } });
-                if (checkRes.ok) { const existing = await checkRes.json(); sha = existing.sha; }
-            } catch (e) {}
+            const fetchLatestSha = async () => {
+                try {
+                    const checkRes = await fetch(`${apiUrl}?t=${Date.now()}`, {
+                        cache: 'no-store',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Accept': 'application/vnd.github+json'
+                        }
+                    });
+                    if (checkRes.ok) {
+                        const existing = await checkRes.json();
+                        return existing && existing.sha ? existing.sha : undefined;
+                    }
+                } catch (e) {}
+                return undefined;
+            };
+
             const safeContent = isBase64 ? content : sanitizeSecretsForGitHub(content);
-            const body = { message: `Apps Studio Auto-Build: update ${filePath}`, content: isBase64 ? safeContent : toBase64Utf8(safeContent) };
-            if (sha) body.sha = sha;
-            const putRes = await fetch(apiUrl, {
-                method: 'PUT',
-                headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
-                body: JSON.stringify(body)
-            });
+            const encodedContent = isBase64 ? safeContent : toBase64Utf8(safeContent);
+
+            let sha = await fetchLatestSha();
+            const doPut = async (useSha) => {
+                const body = {
+                    message: `Apps Studio Auto-Build: update ${filePath}`,
+                    content: encodedContent
+                };
+                if (useSha) body.sha = useSha;
+                return fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/vnd.github+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(body)
+                });
+            };
+
+            let putRes = await doPut(sha);
+            if (!putRes.ok && (putRes.status === 422 || putRes.status === 409)) {
+                const errPreview = await putRes.clone().json().catch(() => ({}));
+                if (/sha/i.test(errPreview.message || '')) {
+                    sha = await fetchLatestSha();
+                    if (sha) putRes = await doPut(sha);
+                }
+            }
+
             if (!putRes.ok) {
                 const err = await putRes.json().catch(() => ({}));
                 throw new Error(err.message || `GitHub API error (${putRes.status})`);
