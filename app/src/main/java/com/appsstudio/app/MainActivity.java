@@ -92,6 +92,7 @@ public class MainActivity extends Activity {
         splashOverlay.setBackgroundColor(Color.parseColor("#1E3A8A"));
         ImageView splashImg = new ImageView(this);
         int splashResId = getResources().getIdentifier("splash_screen", "drawable", getPackageName());
+        if (splashResId == 0) splashResId = getResources().getIdentifier("splash_image", "drawable", getPackageName());
         if (splashResId != 0) {
             splashImg.setImageResource(splashResId);
             splashImg.setScaleType(ImageView.ScaleType.FIT_CENTER);
