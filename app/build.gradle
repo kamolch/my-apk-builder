@@ -2,10 +2,10 @@ plugins {
     id 'com.android.application'
 }
 android {
-    namespace 'com.appsstudio.bazarghorv170advancedcolorstudioproductlandingpages'
+    namespace 'com.appsstudio.bazar'
     compileSdk 34
     defaultConfig {
-        applicationId "com.appsstudio.bazarghorv170advancedcolorstudioproductlandingpages"
+        applicationId "com.appsstudio.bazar"
         minSdk 24
         targetSdk 34
         versionCode 1
