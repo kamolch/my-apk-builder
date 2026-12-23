@@ -20,5 +20,5 @@ jobs:
       - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: Bazarghor___V170_Advanced_Color_Studio___Product_Landing_Pages-installable-apk
+          name: Bazarghor-installable-apk
           path: app/build/outputs/apk/debug/*.apk
